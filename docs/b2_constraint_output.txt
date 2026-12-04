@@ -1,0 +1,32 @@
+﻿PRAGMA foreign_keys = 1 (1 = ON)
+Tables: categories, customers, order_items, orders, products, users
+
+Test 1: Product with unit_price = -5
+  SQL     : INSERT INTO products (product_code, name, unit_price) VALUES ('P900', 'Bad', -5)
+  Expected: CHECK constraint failed
+  Actual  : CHECK constraint failed: unit_price > 0
+  Result  : PASS
+
+Test 2: Second product with code P001
+  SQL     : INSERT INTO products (product_code, name, unit_price) VALUES ('P001', 'Copy', 5)
+  Expected: UNIQUE constraint failed: products.product_code
+  Actual  : UNIQUE constraint failed: products.product_code
+  Result  : PASS
+
+Test 3: Order for customer_id = 99
+  SQL     : INSERT INTO orders (customer_id, order_date) VALUES (99, '2026-12-01')
+  Expected: FOREIGN KEY constraint failed
+  Actual  : FOREIGN KEY constraint failed
+  Result  : PASS
+
+Test 4: Order with discount_percent = 35
+  SQL     : INSERT INTO orders (customer_id, order_date, discount_percent) VALUES (1, '2026-12-01', 35)
+  Expected: CHECK constraint failed
+  Actual  : CHECK constraint failed: discount_percent BETWEEN 0 AND 30
+  Result  : PASS
+
+Test 5: Second item for same order and product
+  SQL     : INSERT INTO order_items (order_id, product_id, quantity, unit_price) VALUES (1001, 1, 1, 65000)
+  Expected: UNIQUE constraint failed: order_items.order_id, order_items.product_id
+  Actual  : UNIQUE constraint failed: order_items.order_id, order_items.product_id
+  Result  : PASS

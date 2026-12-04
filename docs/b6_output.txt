@@ -1,0 +1,71 @@
+﻿=== B6 case 1: shipping fails half-way and rolls back (S9 idea) ===
+Order 1007 has items in this order: ['P003', 'P001'] | before: P003 = 120, P001 = 40
+
+Ship order
+  Expected: InsufficientStockError: Insufficient stock for Laptop Pro 14. Available: 40, Requested: 50
+  Actual  : InsufficientStockError: Insufficient stock for Laptop Pro 14. Available: 40, Requested: 50
+  Result  : PASS
+
+After rollback (P003 was reduced inside the transaction, then undone)
+  Expected: P003 = 120, P001 = 40
+  Actual  : P003 = 120, P001 = 40
+  Result  : PASS
+
+Order status after the failed ship
+  Expected: Submitted
+  Actual  : Submitted
+  Result  : PASS
+
+=== B6 case 2: raise Accessories prices 10 percent, then ROLLBACK ===
+
+Inside the transaction
+  Expected: Wireless Mouse 880.00, Mechanical Keyboard 3850.00, USB-C Dock 8250.00, HD Webcam 2750.00
+  Actual  : Wireless Mouse 880.00, Mechanical Keyboard 3850.00, USB-C Dock 8250.00, HD Webcam 2750.00
+  Result  : PASS
+
+After ROLLBACK
+  Expected: Wireless Mouse 800.00, Mechanical Keyboard 3500.00, USB-C Dock 7500.00, HD Webcam 2500.00
+  Actual  : Wireless Mouse 800.00, Mechanical Keyboard 3500.00, USB-C Dock 7500.00, HD Webcam 2500.00
+  Result  : PASS
+
+=== B6 case 3: delete customer 1 (Apex Solutions, who has orders) ===
+
+Delete customer 1
+  Expected: QuickDealError: Customer has orders and cannot be deleted.
+  Actual  : QuickDealError: Customer has orders and cannot be deleted.
+  Result  : PASS
+
+Customer 1 still present
+  Expected: Apex Solutions
+  Actual  : Apex Solutions
+  Result  : PASS
+
+=== B6 case 4: add customer Apex Trading with an existing email ===
+
+Add customer
+  Expected: QuickDealError: A customer with this email already exists.
+  Actual  : QuickDealError: A customer with this email already exists.
+  Result  : PASS
+
+No row added (customer count)
+  Expected: 4
+  Actual  : 4
+  Result  : PASS
+
+=== B6 case 5: ship order 1002 a second time ===
+
+Ship order 1002 again
+  Expected: OrderStateError: Order 1002 is already Shipped.
+  Actual  : OrderStateError: Order 1002 is already Shipped.
+  Result  : PASS
+
+=== Log lines written during this demo ===
+2026-12-04 15:11:08 | INFO | Order 1007 created for customer 1, net 3260500.00
+2026-12-04 15:11:08 | ERROR | Ship order 1007 failed: Insufficient stock for Laptop Pro 14. Available: 40, Requested: 50
+2026-12-04 15:11:08 | INFO | Transaction rolled back for order 1007
+2026-12-04 15:11:08 | ERROR | Delete customer 1 failed: FOREIGN KEY constraint failed
+2026-12-04 15:11:08 | ERROR | Add customer failed: UNIQUE constraint failed: customers.email
+2026-12-04 15:11:08 | INFO | Order 1002 shipped
+2026-12-04 15:11:08 | ERROR | Ship order 1002 failed: Order 1002 is already Shipped.
+2026-12-04 15:11:08 | INFO | Transaction rolled back for order 1002
+

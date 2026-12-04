@@ -1,0 +1,105 @@
+﻿=== Sample inputs from the PDF (B4 table) ===
+
+o.gross(), o.net(), o.priority()
+  Expected: 134000.00, 127300.00, High Value
+  Actual  : 134000.00, 127300.00, High Value
+  Result  : PASS
+
+o.add_item(mouse, 1)
+  Expected: ValueError: Duplicate product P002 in order
+  Actual  : ValueError: Duplicate product P002 in order
+  Result  : PASS
+
+StandardDiscount(35)
+  Expected: InvalidDiscountError: Discount must be between 0 and 30 percent.
+  Actual  : InvalidDiscountError: Discount must be between 0 and 30 percent.
+  Result  : PASS
+
+BulkOrderDiscount().net_amount(50000, 20)
+  Expected: 49000.00
+  Actual  : 49000.00
+  Result  : PASS
+
+BulkOrderDiscount().net_amount(50000, 19)
+  Expected: 50000.00
+  Actual  : 50000.00
+  Result  : PASS
+
+Polymorphism loop: [StandardDiscount(10), BulkOrderDiscount(5)] with net_amount(100000, 25)
+  Expected: 90000.00 and 93000.00
+  Actual  : 90000.00 and 93000.00
+  Result  : PASS
+
+laptop.reduce_stock(50) when stock is 40
+  Expected: InsufficientStockError: Insufficient stock for Laptop Pro 14. Available: 40, Requested: 50
+  Actual  : InsufficientStockError: Insufficient stock for Laptop Pro 14. Available: 40, Requested: 50
+  Result  : PASS
+
+=== Extra proofs for the viva (one per OOP concept) ===
+
+Abstraction: DiscountPolicy() cannot be created
+  Expected: TypeError
+  Actual  : TypeError: Can't instantiate abstract class DiscountPolicy without an implementation for abstract method 'net_amount'
+  Result  : PASS
+
+Abstraction: Repository() cannot be created
+  Expected: TypeError
+  Actual  : TypeError: Can't instantiate abstract class Repository without an implementation for abstract methods 'add', 'delete', 'get', 'update'
+  Result  : PASS
+
+Inheritance: BulkOrderDiscount is a StandardDiscount
+  Expected: True
+  Actual  : True
+  Result  : PASS
+
+Encapsulation: laptop.stock = 5 is blocked (read-only property)
+  Expected: AttributeError
+  Actual  : AttributeError: property 'stock' of 'Product' object has no setter
+  Result  : PASS
+
+Encapsulation: stock after the failed attempt is still 40
+  Expected: 40
+  Actual  : 40
+  Result  : PASS
+
+Encapsulation: private name is mangled to _Product__stock
+  Expected: 40
+  Actual  : 40
+  Result  : PASS
+
+Constructor validation: Customer with email 'abc'
+  Expected: ValueError: Email must contain @
+  Actual  : ValueError: Email must contain @
+  Result  : PASS
+
+Constructor validation: OrderItem quantity 0
+  Expected: ValueError: Quantity must be greater than zero
+  Actual  : ValueError: Quantity must be greater than zero
+  Result  : PASS
+
+Default argument (overloading style): OrderItem(mouse) has quantity 1
+  Expected: 1
+  Actual  : 1
+  Result  : PASS
+
+Composition: an Order holds its items in a dict keyed by product code
+  Expected: ['P001', 'P002']
+  Actual  : ['P001', 'P002']
+  Result  : PASS
+
+__str__ of an order
+  Expected: Order None | Apex Solutions | Draft | Net 127300.00
+  Actual  : Order None | Apex Solutions | Draft | Net 127300.00
+  Result  : PASS
+
+Exception hierarchy: all three inherit QuickDealError
+  Expected: True
+  Actual  : True
+  Result  : PASS
+
+Interface: SqliteOrderRepository implements Repository
+  Expected: True
+  Actual  : True
+  Result  : PASS
+
+Summary: 20 of 20 checks PASS

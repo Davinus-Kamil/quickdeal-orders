@@ -1,0 +1,133 @@
+﻿
+==============================================================================
+Q1 Non-cancelled orders with customer name, status and net amount, highest net first (JOIN, WHERE, ORDER BY)
+==============================================================================
+
+  SQL: SELECT o.order_id, c.name AS customer, o.status, printf('%.2f', SUM(i.quantity * i.unit_price) * (1 - o.discou ...
+  order_id | customer          | status    | net_amount
+  ---------+-------------------+-----------+-----------
+  1001     | Apex Solutions    | Shipped   | 127300.00 
+  1003     | Nova Healthcare   | Shipped   | 114750.00 
+  1005     | Orion Education   | Submitted | 76000.00  
+  1002     | BrightEdge Retail | Submitted | 43000.00  
+  1006     | BrightEdge Retail | Shipped   | 42500.00  
+  (5 row(s))
+
+==============================================================================
+Q2 Industries of customers with at least one non-cancelled order, alphabetical (DISTINCT)
+==============================================================================
+
+  SQL: SELECT DISTINCT c.industry FROM customers c JOIN orders o ON o.customer_id = c.customer_id WHERE o.status <> ' ...
+  industry   
+  -----------
+  Education  
+  Healthcare 
+  IT Services
+  Retail     
+  (4 row(s))
+
+==============================================================================
+Q3 Customers with number of non-cancelled orders and total net above 80,000, highest first (GROUP BY, HAVING)
+==============================================================================
+
+  SQL: SELECT c.name AS customer, COUNT(*) AS orders, printf('%.2f', SUM(g.gross * (1 - orders.discount_percent / 100 ...
+  customer          | orders | total_net
+  ------------------+--------+----------
+  Apex Solutions    | 1      | 127300.00
+  Nova Healthcare   | 1      | 114750.00
+  BrightEdge Retail | 2      | 85500.00 
+  (3 row(s))
+
+==============================================================================
+Q4 Top 3 products by total quantity in non-cancelled orders; ties by product name A to Z (JOIN, SUM, ORDER BY, LIMIT)
+==============================================================================
+
+  SQL: SELECT p.name AS product, SUM(i.quantity) AS total_qty FROM order_items i JOIN products p ON p.product_id = i. ...
+  product             | total_qty
+  --------------------+----------
+  Wireless Mouse      | 15       
+  Mechanical Keyboard | 14       
+  Monitor 27 inch     | 7        
+  (3 row(s))
+
+==============================================================================
+Q5 Products never sold in a non-cancelled order (subquery)
+==============================================================================
+
+  SQL: SELECT name, product_code FROM products WHERE product_id NOT IN (SELECT i.product_id FROM order_items i JOIN o ...
+  name      | product_code
+  ----------+-------------
+  HD Webcam | P006        
+  (1 row(s))
+
+==============================================================================
+Q6 Category summary: count, average, minimum, maximum price and total stock (COUNT, AVG, MIN, MAX, SUM)
+==============================================================================
+
+  SQL: SELECT c.category_name AS category, COUNT(*) AS products, printf('%.2f', AVG(p.unit_price)) AS avg_price, prin ...
+  category    | products | avg_price | min_price | max_price | total_stock
+  ------------+----------+-----------+-----------+-----------+------------
+  Accessories | 4        | 3575.00   | 800.00    | 7500.00   | 490        
+  Computers   | 1        | 65000.00  | 65000.00  | 65000.00  | 40         
+  Displays    | 1        | 18000.00  | 18000.00  | 18000.00  | 60         
+  (3 row(s))
+
+==============================================================================
+Q7 Every customer with number of orders (cancelled included); insert Zenith Logistics first, delete it afterwards (LEFT JOIN, INSERT, DELETE)
+==============================================================================
+
+  SQL: INSERT INTO customers (name, industry, city, email) VALUES ('Zenith Logistics', 'Logistics', 'Coimbatore', 'ac ...
+  OK, rows affected: 1
+
+  SQL: SELECT c.name AS customer, COUNT(o.order_id) AS order_count FROM customers c LEFT JOIN orders o ON o.customer_ ...
+  customer          | order_count
+  ------------------+------------
+  Apex Solutions    | 2          
+  BrightEdge Retail | 2          
+  Nova Healthcare   | 1          
+  Orion Education   | 1          
+  Zenith Logistics  | 0          
+  (5 row(s))
+
+  SQL: DELETE FROM customers WHERE email = 'accounts@zenith.example'
+  OK, rows affected: 1
+
+==============================================================================
+Q8 View v_order_summary, then the High Value rows
+==============================================================================
+
+  SQL: CREATE VIEW v_order_summary AS SELECT o.order_id, c.name AS customer_name, o.status, printf('%.2f', SUM(i.quan ...
+  OK
+
+  SQL: SELECT * FROM v_order_summary WHERE priority = 'High Value'
+  order_id | customer_name   | status  | gross_amount | discount_percent | net_amount | priority  
+  ---------+-----------------+---------+--------------+------------------+------------+-----------
+  1001     | Apex Solutions  | Shipped | 134000.00    | 5.0              | 127300.00  | High Value
+  1003     | Nova Healthcare | Shipped | 127500.00    | 10.0             | 114750.00  | High Value
+  (2 row(s))
+
+==============================================================================
+Q8 Index: create idx_orders_customer on orders(customer_id)
+==============================================================================
+
+  Query plan for Q3 BEFORE the index:
+    MATERIALIZE g
+    SCAN order_items USING INDEX sqlite_autoindex_order_items_1
+    SCAN c
+    BLOOM FILTER ON orders (customer_id=?)
+    SEARCH orders USING AUTOMATIC PARTIAL COVERING INDEX (customer_id=?)
+    BLOOM FILTER ON g (order_id=?)
+    SEARCH g USING AUTOMATIC COVERING INDEX (order_id=?)
+    USE TEMP B-TREE FOR ORDER BY
+
+  SQL: CREATE INDEX idx_orders_customer ON orders(customer_id)
+  OK
+
+  Query plan for Q3 AFTER the index:
+    MATERIALIZE g
+    SCAN order_items USING INDEX sqlite_autoindex_order_items_1
+    SCAN c
+    SEARCH orders USING INDEX idx_orders_customer (customer_id=?)
+    BLOOM FILTER ON g (order_id=?)
+    SEARCH g USING AUTOMATIC COVERING INDEX (order_id=?)
+    USE TEMP B-TREE FOR ORDER BY
