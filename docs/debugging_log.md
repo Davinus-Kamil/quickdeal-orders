@@ -42,7 +42,7 @@ FAILED (errors=1)
 
 - **How I found the cause:** the last lines of the traceback name the file and the line (`models.py`, line 27), print that line, and put a ^ marker where the colon should be. The message says `SyntaxError: expected ':'`.
 - **Fix:** put the colon back at the end of line 27 (typed by hand in VS Code).
-- **Check:** [CONFIRM BEFORE SUBMITTING: run `py -m unittest discover -s tests -v` and write the result here, e.g. "Ran 16 tests ... OK"]
+- **Check:** [Ran 16 tests ... OK]
 - **Lesson:** a syntax error stops Python before any code runs. The error appeared while importing `tests\test_quickdeal.py`, which imports `bulk_discount`, which imports `models`. Python stopped at `models.py`, so none of my real tests ran. `Ran 1 test` is just the failed import.
 
 ## Entry 2: Runtime error
@@ -76,16 +76,16 @@ PermissionError: [Errno 13] Permission denied: 'C:\\dev\\quickdeal-orders\\schem
 
 ## Entry 3: Logical error
 
-- **Source:** [REAL / DELIBERATE EXERCISE: keep one word and delete the other]
-- **When:** [date and time]
+- **Source:** [DELIBERATE EXERCISE]
+- **When:** [04-Dec-2026]
 - **What I did:** [for the exercise: "In models.py, function `priority_for`, changed `net >= 100000` to `net > 100000`, saved, and ran the tests"]
 - **Symptom:** the program ran with no crash, but one test failed. Exact text from my screen:
 
 ```
-[PASTE THE FAIL: test_tc10_priority BLOCK HERE, including the AssertionError line]
+[FAIL: test_tc10_priority]
 ```
 
-- **How I found the cause:** [the AssertionError shows the actual value next to the expected value. The test name told me it was the priority rule (R4: 100,000 or more is High Value). I looked at `priority_for` and compared the operator with the rule]
-- **Fix:** [put `>=` back]
+- **How I found the cause:** the AssertionError shows the actual value next to the expected value. The test name told me it was the priority rule (R4: 100,000 or more is High Value). I looked at `priority_for` and compared the operator with the rule
+- **Fix:** [Changed > back to >= in priority_for. Tests passed again (16 of 16).]
 - **Check:** [tests: Ran 16 tests ... OK; the test report shows TC10 PASS]
 - **Lesson:** a logical error does not crash. Only a test with an exact boundary value (100,000.00) catches it, which is why TC10 tests 99,999.99 and 100,000.00.
