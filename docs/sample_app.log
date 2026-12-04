@@ -1,0 +1,16 @@
+2026-12-04 14:43:39 | WARN | Failed login for meera
+2026-12-04 14:48:23 | INFO | Order 1007 created for customer 2, net 13015.00
+2026-12-04 14:49:28 | WARN | Discount 20.00% denied for role CLERK
+2026-12-04 14:51:04 | INFO | Order 1002 shipped
+2026-12-04 14:52:09 | INFO | Order 1008 created for customer 1, net 3260500.00
+2026-12-04 14:52:53 | ERROR | Ship order 1008 failed: Insufficient stock for Laptop Pro 14. Available: 40, Requested: 50
+2026-12-04 14:52:53 | INFO | Transaction rolled back for order 1008
+2026-12-04 14:55:48 | INFO | Order 1009 created for customer 1, net 3260500.00
+2026-12-04 14:56:20 | INFO | Order 1007 cancelled
+2026-12-04 14:56:57 | INFO | Report written to report.json
+2026-12-04 15:16:55 | ERROR | Ship order 1002 failed: Order 1002 is already Shipped.
+2026-12-04 15:16:55 | INFO | Transaction rolled back for order 1002
+2026-12-04 15:19:57 | ERROR | Add customer failed: UNIQUE constraint failed: customers.email
+2026-12-04 16:39:57 | WARN | Failed login for karthik
+2026-12-04 16:39:59 | WARN | Failed login for 
+2026-12-04 16:40:27 | INFO | Order 1010 created for customer 1, net 52000.00
